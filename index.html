@@ -3,329 +3,356 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FORTISHOST & FE | V8 Master Edition</title>
+    <title id="site-title">FORTISHOST | V12 Visionary</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
     <style>
-        body { background-color: #020617; color: #f1f5f9; font-family: 'JetBrains Mono', monospace; overflow-x: hidden; }
-        .glass { background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.1); }
-        .neon-text { text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
-        .fade-up { animation: fadeUp 0.4s ease-out forwards; }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        ::-webkit-scrollbar { width: 5px; }
+        :root { --primary: #10b981; --bg: #020617; }
+        body { background-color: var(--bg); color: #f1f5f9; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        .font-orb { font-family: 'Orbitron', sans-serif; }
+        .glass { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        
+        .brand-glow {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.8), 0 0 20px rgba(16, 185, 129, 0.4);
+            letter-spacing: -2px;
+            animation: pulse-glow 3s infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { text-shadow: 0 0 15px rgba(16, 185, 129, 0.8); }
+            50% { text-shadow: 0 0 30px rgba(16, 185, 129, 1), 0 0 50px rgba(16, 185, 129, 0.3); }
+        }
+
+        .toast { animation: slideIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .pkg-card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .pkg-card:hover { transform: translateY(-8px); }
+        .locked-overlay { background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); }
+        
+        ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-thumb { background: #16a34a; border-radius: 10px; }
     </style>
 </head>
-<body class="h-full">
-    <div id="app" class="h-full w-full"></div>
+<body class="h-full overflow-y-auto">
 
-    <div id="terminal-modal" class="fixed inset-0 z-[110] hidden flex items-center justify-center bg-black/95 p-4">
-        <div class="w-full max-w-2xl glass rounded-2xl overflow-hidden border border-green-500/30 shadow-2xl">
-            <div id="terminal-logs" class="h-80 p-8 overflow-y-auto text-[11px] text-green-400 space-y-2 font-mono bg-black/40"></div>
-        </div>
-    </div>
+    <div id="toast-container" class="fixed top-6 right-6 z-[200] space-y-3 w-80"></div>
 
-    <div id="console-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-        <div class="w-full max-w-5xl h-[85vh] glass rounded-[2rem] border border-white/10 flex flex-col overflow-hidden shadow-2xl">
-            <div class="p-6 bg-zinc-950/50 flex justify-between items-center border-b border-white/5">
+    <div id="app" class="min-h-full w-full"></div>
+
+    <div id="console-modal" class="fixed inset-0 z-[150] hidden flex items-center justify-center bg-black/95 backdrop-blur-2xl p-4">
+        <div class="w-full max-w-5xl h-[85vh] glass rounded-[3rem] border border-green-500/30 flex flex-col overflow-hidden">
+            <div class="p-6 bg-white/5 flex justify-between items-center border-b border-white/10">
                 <div class="flex items-center gap-4">
-                    <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                    <div>
-                        <h4 id="console-title" class="text-white font-bold text-sm tracking-tighter uppercase">SERVER_CONSOLE</h4>
-                        <p class="text-[9px] text-zinc-500 font-mono italic">SECURED_BY_FORTIS_FE</p>
-                    </div>
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-ping"></div>
+                    <span id="console-title" class="font-orb text-[10px] font-bold tracking-[0.4em] text-zinc-400">CORE_SYSTEM_TERMINAL</span>
                 </div>
-                <button onclick="closeConsole()" class="text-zinc-500 hover:text-white font-bold text-xs bg-white/5 px-4 py-2 rounded-xl">KAPAT [X]</button>
+                <button onclick="closeConsole()" class="text-zinc-500 hover:text-white transition-all text-xs font-bold uppercase">KAPAT [ESC]</button>
             </div>
-            <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
-                <div id="console-output" class="flex-1 p-6 font-mono text-[11px] overflow-y-auto space-y-1.5 bg-black/30"></div>
-                <div class="w-full md:w-64 bg-zinc-950/50 border-l border-white/5 p-6 space-y-6 hidden md:block">
-                    <p class="text-[9px] text-zinc-500 uppercase font-bold tracking-widest">Makine Durumu</p>
-                    <div class="space-y-4">
-                        <div class="text-[10px] font-mono text-zinc-400">İŞLEMCİ: <span class="text-green-500">%12</span></div>
-                        <div class="text-[10px] font-mono text-zinc-400">NETWORK: <span class="text-green-500">1.2 Gbps</span></div>
-                    </div>
-                </div>
-            </div>
-            <div class="p-4 bg-zinc-950/80 border-t border-white/5 flex gap-4">
-                <div class="flex-1 flex items-center gap-3 bg-black/50 border border-white/10 rounded-2xl px-5">
-                    <span class="text-green-500 font-bold">$</span>
-                    <input type="text" id="console-input" placeholder="Komut girin (help)..." class="w-full py-4 bg-transparent outline-none text-green-400 font-mono text-xs">
-                </div>
-                <button onclick="runTerminalCommand()" class="bg-white text-black px-8 py-4 rounded-2xl font-black text-[10px] uppercase hover:bg-green-500 hover:text-white transition-all">KOMUT GÖNDER</button>
+            <div id="console-output" class="flex-1 p-10 font-mono text-[11px] overflow-y-auto space-y-2 bg-black/40 text-green-400/80 leading-relaxed"></div>
+            <div class="p-6 bg-zinc-950/50 border-t border-white/5 flex gap-4">
+                <input type="text" id="console-input" placeholder="Komut satırı (help)..." class="flex-1 bg-black/60 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-green-500/50 text-white font-mono text-sm transition-all">
+                <button onclick="runTerminalCommand()" class="bg-green-600 hover:bg-green-500 px-10 rounded-2xl text-white font-black text-xs uppercase tracking-widest transition-all shadow-lg shadow-green-900/20">GÖNDER</button>
             </div>
         </div>
     </div>
 
     <script>
-        // --- VERİTABANI MOTORU V8 ---
-        const DB = {
-            saveServers: (data) => localStorage.setItem('fortis_v8_servers', JSON.stringify(data)),
-            getServers: () => JSON.parse(localStorage.getItem('fortis_v8_servers')) || [],
-            saveSession: (user, isFounder) => sessionStorage.setItem('fortis_v8_auth', JSON.stringify({user, isFounder})),
-            getSession: () => JSON.parse(sessionStorage.getItem('fortis_v8_auth')),
-            getPost: () => localStorage.getItem('fortis_v8_post') || "FORTISHOST V8 Master Yayında! Keyifli kullanımlar kanka!",
-            savePost: (p) => localStorage.setItem('fortis_v8_post', p),
-            getPackages: () => JSON.parse(localStorage.getItem('fortis_v8_pkgs')) || [
-                { id: 101, name: 'Toprak', ram: '4GB', tech: 'DDR4', price: 0, color: 'border-green-600' },
-                { id: 102, name: 'Obsidyen', ram: '64GB', tech: 'DDR4', price: 1000, color: 'border-purple-600' },
-                { id: 103, name: 'Bedrock', ram: '128GB', tech: 'DDR4', price: 2999.99, color: 'border-blue-600' }
+        // --- ETERNAL DATABASE SYSTEM ---
+        const DB_KEY = 'fortis_v12_visionary_master';
+        const defaultDB = {
+            servers: [],
+            pkgs: [
+                { id: 1, name: 'Toprak', ram: '4GB', tech: 'DDR4', price: 0, color: 'from-green-500/20 to-emerald-500/20' },
+                { id: 2, name: 'Obsidyen', ram: '64GB', tech: 'DDR4', price: 1000, color: 'from-purple-500/20 to-indigo-500/20' },
+                { id: 3, name: 'Bedrock', ram: '128GB', tech: 'DDR4', price: 2999.99, color: 'from-blue-500/20 to-cyan-500/20' }
             ],
-            savePackages: (pkgs) => localStorage.setItem('fortis_v8_pkgs', JSON.stringify(pkgs))
+            announcement: "FortisHost V12: Marka Yönetimi ve Özel Kilitler Devrede!",
+            brand: {
+                name: "FORTIS",
+                subName: "HOST",
+                cloudName: "FECLOUD",
+                logoText: "FE"
+            }
         };
 
-        let state = {
-            auth: DB.getSession(),
-            servers: DB.getServers(),
-            pkgs: DB.getPackages(),
-            activeSrv: null,
-            currentTab: 'home'
+        const DB = {
+            data: JSON.parse(localStorage.getItem(DB_KEY)) || defaultDB,
+            save() { 
+                localStorage.setItem(DB_KEY, JSON.stringify(this.data));
+                const b = this.data.brand;
+                document.getElementById('site-title').innerText = `${b.name}${b.subName} | Kontrol Paneli`;
+            }
         };
 
-        // --- UI RENDERER ---
+        let session = JSON.parse(sessionStorage.getItem('fortis_session'));
+        let state_tab = 'home';
+
+        // --- CUSTOM TOAST (SITE İÇİ UYARI) ---
+        function notify(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast glass p-5 rounded-2xl border-l-4 ${type === 'success' ? 'border-green-500' : 'border-blue-500'} flex items-center gap-4 shadow-2xl`;
+            toast.innerHTML = `<div class="text-[11px] font-black text-white uppercase tracking-tight">${msg}</div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 3000);
+        }
+
+        // --- RENDER LOGIN ---
         function renderLogin() {
+            const b = DB.data.brand;
             document.getElementById('app').innerHTML = `
-                <div class="h-full flex items-center justify-center p-6 bg-slate-950">
-                    <div class="glass w-full max-w-md p-10 rounded-[2.5rem] fade-up text-center border-t-2 border-green-500">
-                        <h1 class="text-4xl font-black text-white tracking-tighter mb-10" style="font-family: 'Orbitron', sans-serif;">FORTIS<span class="text-green-500">HOST</span></h1>
+                <div class="h-screen flex items-center justify-center p-6 bg-slate-950">
+                    <div class="glass w-full max-w-md p-12 rounded-[3.5rem] border border-white/10 text-center">
+                        <h1 class="font-orb text-4xl font-black mb-2 brand-glow">${b.name}<span class="text-green-500">${b.subName}</span></h1>
+                        <p class="text-[9px] text-zinc-600 uppercase tracking-[0.6em] mb-12">Authorized Entry Only</p>
                         <div class="space-y-4">
-                            <input type="text" id="l-user" placeholder="Kullanıcı Adı" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-green-500">
-                            <input type="password" id="l-pass" placeholder="Şifre" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-green-500">
-                            <button onclick="login()" class="w-full py-5 bg-green-600 text-white font-black rounded-2xl uppercase text-[10px] tracking-widest shadow-lg shadow-green-900/20">Sisteme Sız</button>
+                            <input type="text" id="u" placeholder="Kullanıcı Adı" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-5 outline-none focus:border-green-500 transition-all text-sm font-bold">
+                            <input type="password" id="p" placeholder="Erişim Şifresi (Founder: HOST)" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-5 outline-none focus:border-green-500 transition-all text-sm font-bold">
+                            <button onclick="login()" class="w-full py-5 bg-green-600 hover:bg-green-500 text-white font-black rounded-2xl uppercase text-[10px] tracking-widest shadow-2xl shadow-green-900/40 transition-all">Sisteme Giriş Yap</button>
                         </div>
                     </div>
-                </div>
-            `;
+                </div>`;
         }
 
         function login() {
-            const u = document.getElementById('l-user').value || "Müşteri";
-            const p = document.getElementById('l-pass').value;
-            DB.saveSession(u, p === "HOST");
-            state.auth = DB.getSession();
+            const u = document.getElementById('u').value || "Müşteri";
+            const p = document.getElementById('p').value;
+            session = { name: u, isFounder: p === "HOST" };
+            sessionStorage.setItem('fortis_session', JSON.stringify(session));
+            notify(`${u.toUpperCase()} ERİŞİMİ SAĞLANDI`);
             renderDashboard();
         }
 
+        // --- RENDER DASHBOARD ---
         function renderDashboard() {
-            const myServers = state.auth.isFounder ? state.servers : state.servers.filter(s => s.owner === state.auth.user);
+            const b = DB.data.brand;
+            const myServers = session.isFounder ? DB.data.servers : DB.data.servers.filter(s => s.owner === session.name);
+            
             document.getElementById('app').innerHTML = `
-                <div class="min-h-screen p-6 md:p-12 fade-up max-w-7xl mx-auto">
-                    <nav class="flex justify-between items-center mb-12">
-                        <div class="flex items-center gap-8">
-                            <h2 class="font-black text-2xl tracking-tighter neon-text" style="font-family: 'Orbitron', sans-serif;">FE<span class="text-green-500">CLOUD</span></h2>
-                            ${state.auth.isFounder ? `
-                                <div class="flex bg-zinc-900 rounded-xl p-1 border border-white/5">
-                                    <button onclick="switchTab('home')" class="px-5 py-2 rounded-lg text-[9px] font-bold ${state.currentTab === 'home' ? 'bg-green-600 text-white' : 'text-zinc-500'}">MÜŞTERİ PANELİ</button>
-                                    <button onclick="switchTab('founder')" class="px-5 py-2 rounded-lg text-[9px] font-bold ${state.currentTab === 'founder' ? 'bg-green-600 text-white' : 'text-zinc-500'}">FOUNDER TAB</button>
-                                </div>
-                            ` : ''}
+                <div class="p-6 md:p-12 max-w-7xl mx-auto">
+                    <nav class="flex flex-col md:flex-row justify-between items-center gap-8 mb-16">
+                        <div class="flex items-center gap-10">
+                            <h2 class="font-orb text-2xl font-black brand-glow underline decoration-green-500/30">${b.cloudName}</h2>
+                            ${session.isFounder ? `
+                                <div class="bg-black/40 p-1.5 rounded-2xl flex border border-white/5">
+                                    <button onclick="switchTab('home')" class="px-8 py-2.5 rounded-xl text-[10px] font-black transition-all ${state_tab==='home'?'bg-green-600 text-white shadow-lg':'text-zinc-600'}">MÜŞTERİ</button>
+                                    <button onclick="switchTab('founder')" class="px-8 py-2.5 rounded-xl text-[10px] font-black transition-all ${state_tab==='founder'?'bg-green-600 text-white shadow-lg':'text-zinc-600'}">FOUNDER</button>
+                                </div>` : ''}
                         </div>
-                        <div class="flex items-center gap-4">
-                            <span class="text-[9px] font-bold text-zinc-500 uppercase tracking-widest bg-zinc-900 px-4 py-2 rounded-lg border border-white/5">${state.auth.user}</span>
-                            <button onclick="logout()" class="text-red-500 text-[9px] font-bold">ÇIKIŞ</button>
+                        <div class="flex items-center gap-6 glass px-6 py-3 rounded-2xl border-white/10">
+                            <div class="text-right leading-none">
+                                <p class="text-[10px] text-white font-black uppercase tracking-widest">${session.name}</p>
+                                <p class="text-[8px] text-green-500 font-mono font-bold mt-1">${session.isFounder ? 'ROOT_USER' : 'CLIENT_USER'}</p>
+                            </div>
+                            <button onclick="logout()" class="text-red-500/70 hover:text-red-500">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                            </button>
                         </div>
                     </nav>
 
-                    ${state.currentTab === 'home' ? renderHomeTab(myServers) : renderFounderTab()}
-                </div>
-            `;
+                    ${state_tab === 'home' ? renderHomeTab(myServers) : renderFounderTab()}
+                </div>`;
         }
+
+        function switchTab(t) { state_tab = t; renderDashboard(); }
 
         function renderHomeTab(myServers) {
             return `
-                <div class="mb-10 glass p-4 rounded-2xl flex items-center border-l-4 border-green-500 overflow-hidden">
-                    <marquee class="text-xs text-zinc-300 font-bold">${DB.getPost()}</marquee>
+                <div class="mb-12 glass p-5 rounded-3xl border border-green-500/20">
+                    <marquee class="text-[11px] font-black text-green-400 uppercase tracking-widest">${DB.data.announcement}</marquee>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
-                    ${state.pkgs.map(p => `
-                        <div class="glass p-8 rounded-[3rem] border-t-4 ${p.color} relative group hover:scale-105 transition-all">
-                            <h3 class="text-xl font-black text-white mb-2">${p.name}</h3>
-                            <p class="text-[9px] text-zinc-500 uppercase tracking-widest mb-6">${p.ram} // ${p.tech}</p>
-                            <div class="text-2xl font-black mb-8">${p.price === 0 ? 'FREE' : p.price + ' TL'}</div>
-                            <button onclick="handleBuy(${p.id})" class="w-full py-4 ${p.price === 0 || state.auth.isFounder ? 'bg-green-600' : 'bg-white/5 text-zinc-600'} rounded-2xl text-[9px] font-black uppercase">KURULUMU BAŞLAT</button>
-                        </div>
-                    `).join('')}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-20">
+                    ${DB.data.pkgs.map(p => {
+                        const isLocked = p.price > 0 && !session.isFounder;
+                        return `
+                        <div class="pkg-card glass rounded-[3rem] p-10 border border-white/5 relative overflow-hidden group">
+                            <div class="absolute inset-0 bg-gradient-to-br ${p.color} opacity-20"></div>
+                            <div class="relative z-10">
+                                <h3 class="font-orb text-2xl font-black text-white mb-2">${p.name}</h3>
+                                <p class="text-[10px] text-zinc-500 font-black tracking-widest mb-10 uppercase">${p.ram} / NVME</p>
+                                <div class="text-3xl font-black text-white mb-10">${p.price === 0 ? 'FREE' : p.price + ' TL'}</div>
+                                <button onclick="deployServer(${p.id})" class="w-full py-5 rounded-2xl font-black text-[10px] tracking-widest uppercase transition-all ${isLocked ? 'bg-zinc-900 text-zinc-700' : 'bg-white text-black hover:bg-green-600 hover:text-white shadow-xl'}">
+                                    ${isLocked ? 'ERİŞİM KİLİTLİ' : 'BİRİMİ BAŞLAT'}
+                                </button>
+                            </div>
+                            ${isLocked ? `<div class="absolute inset-0 locked-overlay flex flex-col items-center justify-center p-6 text-center">
+                                <svg class="w-8 h-8 text-red-500 mb-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path></svg>
+                                <span class="text-[9px] font-black text-white tracking-[0.3em]">ÜCRETLİ PAKET</span>
+                            </div>` : ''}
+                        </div>`;
+                    }).join('')}
                 </div>
 
-                <div class="space-y-4">
-                    <h3 class="text-xs font-black text-zinc-500 mb-6 uppercase tracking-widest">AKTİF MAKİNELERİM</h3>
-                    ${myServers.length === 0 ? '<div class="glass p-20 text-center rounded-[2.5rem] text-zinc-700 italic border-dashed border-2 border-white/5">Sunucu bulunamadı.</div>' : 
+                <div class="space-y-6">
+                    <h3 class="font-orb text-[10px] font-black text-zinc-600 tracking-[0.5em] uppercase mb-8 ml-4">AKTİF MAKİNELERİN</h3>
+                    ${myServers.length === 0 ? '<div class="glass p-20 text-center rounded-[3rem] text-zinc-700 font-black italic border-dashed border border-white/10 uppercase tracking-widest">SİSTEMDE MAKİNE BULUNAMADI</div>' : 
                     myServers.map(s => `
-                        <div class="glass p-6 rounded-3xl flex flex-col md:flex-row justify-between items-center gap-6 border border-transparent hover:border-green-500/20 transition-all">
-                            <div class="flex items-center gap-6 w-full">
-                                <div class="w-14 h-14 bg-green-500/10 rounded-2xl flex items-center justify-center font-black text-green-500 border border-green-500/20">FE</div>
+                        <div class="glass p-8 rounded-[3rem] flex flex-col md:flex-row justify-between items-center gap-10 hover:border-green-500/40 transition-all group">
+                            <div class="flex items-center gap-8 w-full">
+                                <div class="w-16 h-16 bg-black rounded-3xl flex items-center justify-center font-orb text-xl font-black text-green-500 border border-green-500/20 shadow-xl group-hover:scale-110 transition-transform">${DB.data.brand.logoText}</div>
                                 <div>
-                                    <div class="font-black text-white text-md">${s.name} <span class="text-[10px] text-zinc-600 font-normal ml-2">v${s.version}</span></div>
-                                    <div class="text-[10px] font-mono text-zinc-500 uppercase tracking-tighter">${s.ip} // ${s.ram}</div>
+                                    <div class="flex items-center gap-4 mb-1">
+                                        <h4 class="text-xl font-black text-white tracking-tighter">${s.name}</h4>
+                                        <span class="text-[9px] bg-green-500/10 text-green-500 px-3 py-1 rounded-full font-black font-mono tracking-widest border border-green-500/20">${s.setupCode}</span>
+                                    </div>
+                                    <p class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">${s.ip} | ${s.ram} | V${s.version}</p>
                                 </div>
                             </div>
-                            <div class="flex gap-2 w-full md:w-auto">
-                                <button onclick="openConsole('${s.id}')" class="flex-1 md:flex-none px-6 py-3 bg-zinc-800 hover:bg-green-600 text-white rounded-xl text-[9px] font-black uppercase transition-all">KONSOL</button>
-                                <button onclick="deleteSrv('${s.id}')" class="px-4 py-3 bg-red-500/10 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all text-[9px] font-bold">SİL</button>
+                            <div class="flex gap-4 w-full md:w-auto">
+                                <button onclick="openConsole('${s.id}')" class="flex-1 md:flex-none px-12 py-5 bg-white text-black hover:bg-green-600 hover:text-white rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all">KONSOL</button>
+                                <button onclick="deleteServer('${s.id}')" class="p-5 bg-red-500/10 text-red-500 rounded-2xl hover:bg-red-500 hover:text-white transition-all border border-red-500/10">SİL</button>
                             </div>
-                        </div>
-                    `).join('')}
-                </div>
-            `;
+                        </div>`).join('')}
+                </div>`;
         }
 
         function renderFounderTab() {
+            const b = DB.data.brand;
             return `
-                <div class="fade-up space-y-10 pb-20">
-                    <div class="glass p-8 rounded-3xl border border-white/5">
-                        <h3 class="text-xs font-black text-green-500 uppercase mb-6">Global Duyuru Yönetimi</h3>
+                <div class="space-y-12 pb-32">
+                    <div class="glass p-12 rounded-[3.5rem] border border-white/5">
+                        <h3 class="font-orb text-xs font-black text-green-500 uppercase tracking-widest mb-10">Marka Kimliği Yönetimi</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black text-zinc-700 uppercase ml-2">Ana İsim</label>
+                                <input type="text" id="b-name" value="${b.name}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs text-white font-bold outline-none focus:border-green-500">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black text-zinc-700 uppercase ml-2">Alt İsim</label>
+                                <input type="text" id="b-sub" value="${b.subName}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs text-white font-bold outline-none focus:border-green-500">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black text-zinc-700 uppercase ml-2">Cloud Adı</label>
+                                <input type="text" id="b-cloud" value="${b.cloudName}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs text-white font-bold outline-none focus:border-green-500">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[9px] font-black text-zinc-700 uppercase ml-2">Logo Text</label>
+                                <input type="text" id="b-logo" value="${b.logoText}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs text-white font-bold outline-none focus:border-green-500">
+                            </div>
+                        </div>
+                        <button onclick="saveBrand()" class="mt-8 bg-white text-black px-12 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-green-500 hover:text-white transition-all">SİTE KİMLİĞİNİ GÜNCELLE</button>
+                    </div>
+
+                    <div class="glass p-12 rounded-[3.5rem] border border-white/5">
+                        <h3 class="font-orb text-xs font-black text-green-500 uppercase tracking-widest mb-8">Duyuru Yönetimi</h3>
                         <div class="flex gap-4">
-                            <input type="text" id="new-post" value="${DB.getPost()}" class="flex-1 bg-black/40 border border-white/10 rounded-xl px-6 py-3 text-xs outline-none focus:border-green-500">
-                            <button onclick="saveNewPost()" class="bg-green-600 px-8 py-3 rounded-xl text-[9px] font-black uppercase">GÜNCELLE</button>
+                            <input type="text" id="new-ann" value="${DB.data.announcement}" class="flex-1 bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs outline-none focus:border-green-500">
+                            <button onclick="updateAnn()" class="bg-green-600 px-10 rounded-2xl text-white font-black text-xs uppercase tracking-widest">YAYINLA</button>
                         </div>
                     </div>
 
-                    <div class="glass p-8 rounded-3xl border border-white/5">
-                        <div class="flex justify-between items-center mb-8">
-                            <h3 class="text-xs font-black text-green-500 uppercase">Paketleri Yönet (Ekle/Sil/Düzenle)</h3>
-                            <button onclick="addNewPackage()" class="bg-blue-600 px-6 py-2 rounded-lg text-[9px] font-black uppercase">+ YENİ PAKET EKLE</button>
+                    <div class="glass p-12 rounded-[3.5rem] border border-white/5">
+                        <div class="flex justify-between items-center mb-10">
+                            <h3 class="font-orb text-xs font-black text-green-500 uppercase tracking-widest">Birim Paket Düzenleyici</h3>
+                            <button onclick="addPackage()" class="bg-blue-600 px-8 py-3 rounded-xl text-[9px] font-black uppercase">+ YENİ PAKET</button>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            ${state.pkgs.map(p => `
-                                <div class="bg-black/50 p-6 rounded-2xl border border-white/5 space-y-4 relative group">
-                                    <button onclick="deletePackage(${p.id})" class="absolute top-2 right-2 text-red-500 opacity-0 group-hover:opacity-100 transition-all text-[9px] font-bold">[PAKETİ SİL]</button>
-                                    <input type="text" value="${p.name}" onchange="updatePkgVal(${p.id}, 'name', this.value)" class="w-full bg-transparent border-b border-white/10 p-2 text-white font-bold text-sm outline-none">
-                                    <div class="grid grid-cols-2 gap-2">
-                                        <input type="text" value="${p.ram}" onchange="updatePkgVal(${p.id}, 'ram', this.value)" class="bg-zinc-900 p-2 rounded text-[10px] text-zinc-400 outline-none" placeholder="RAM">
-                                        <input type="text" value="${p.tech}" onchange="updatePkgVal(${p.id}, 'tech', this.value)" class="bg-zinc-900 p-2 rounded text-[10px] text-zinc-400 outline-none" placeholder="TECH">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            ${DB.data.pkgs.map(p => `
+                                <div class="bg-black/40 p-10 rounded-[2.5rem] border border-white/5 space-y-5 relative group">
+                                    <button onclick="deletePackage(${p.id})" class="absolute top-6 right-6 text-red-500 opacity-0 group-hover:opacity-100 transition-all font-black text-[9px] underline">SİL</button>
+                                    <input type="text" value="${p.name}" onchange="updatePkgVal(${p.id}, 'name', this.value)" class="w-full bg-transparent border-b border-white/10 text-white font-black text-lg outline-none">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <input type="text" value="${p.ram}" onchange="updatePkgVal(${p.id}, 'ram', this.value)" class="bg-black/40 p-4 rounded-xl text-[10px] text-zinc-400 font-bold outline-none border border-white/5">
+                                        <input type="number" value="${p.price}" onchange="updatePkgVal(${p.id}, 'price', this.value)" class="bg-black/40 p-4 rounded-xl text-[10px] text-green-500 font-black outline-none border border-white/5">
                                     </div>
-                                    <input type="number" value="${p.price}" onchange="updatePkgVal(${p.id}, 'price', this.value)" class="w-full bg-zinc-900 p-2 rounded text-[10px] text-green-500 outline-none" placeholder="Fiyat">
-                                </div>
-                            `).join('')}
+                                </div>`).join('')}
                         </div>
                     </div>
-
-                    <div class="glass rounded-3xl overflow-hidden border border-white/5">
-                        <div class="p-6 bg-zinc-950 font-bold text-[10px] uppercase text-zinc-500">Global Altyapı Veritabanı</div>
-                        <table class="w-full text-left text-[11px]">
-                            <thead class="bg-black/40 text-zinc-600 uppercase text-[9px]">
-                                <tr><th class="p-4">MAKiNE</th><th class="p-4">SAHİBİ</th><th class="p-4">DONANIM</th><th class="p-4">İŞLEM</th></tr>
-                            </thead>
-                            <tbody class="divide-y divide-white/5">
-                                ${state.servers.map(s => `
-                                    <tr>
-                                        <td class="p-4 text-white">${s.name}</td>
-                                        <td class="p-4 text-green-500">${s.owner}</td>
-                                        <td class="p-4 text-zinc-500 font-mono">${s.ram} // ${s.tech}</td>
-                                        <td class="p-4"><button onclick="openConsole('${s.id}')" class="text-blue-500 underline uppercase text-[9px]">Loglara Sız</button></td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            `;
+                </div>`;
         }
 
-        // --- KONTROL MEKANİZMALARI ---
-        function handleBuy(id) {
-            const pkg = state.pkgs.find(p => p.id === id);
-            if(pkg.price > 0 && !state.auth.isFounder) {
-                alert("YETERSİZ BAKİYE! Bu paket için ödeme yapmalısınız.");
+        // --- CORE LOGIC ---
+        function saveBrand() {
+            DB.data.brand = {
+                name: document.getElementById('b-name').value,
+                subName: document.getElementById('b-sub').value,
+                cloudName: document.getElementById('b-cloud').value,
+                logoText: document.getElementById('b-logo').value
+            };
+            DB.save();
+            notify("SİTE YAPILANDIRMASI GÜNCELLENDİ");
+            renderDashboard();
+        }
+
+        function deployServer(pkgId) {
+            const pkg = DB.data.pkgs.find(p => p.id === pkgId);
+            if(pkg.price > 0 && !session.isFounder) {
+                notify("HATA: ERİŞİM İZNİ REDDEDİLDİ", "error");
                 return;
             }
             const name = prompt("Makine Etiketi:");
-            if(name) deployAnim(name, pkg);
-        }
-
-        async function deployAnim(name, pkg) {
-            const modal = document.getElementById('terminal-modal');
-            const logBox = document.getElementById('terminal-logs');
-            modal.classList.remove('hidden');
-            logBox.innerHTML = "";
-            const addLog = async (m) => {
-                logBox.innerHTML += `<div><span class="text-zinc-600">>></span> ${m}</div>`;
-                logBox.scrollTop = logBox.scrollHeight;
-                await new Promise(r => setTimeout(r, 250));
+            if(!name) return;
+            
+            // BENZERSİZ KURULUM KODU ÜRETİMİ
+            const setupCode = `${DB.data.brand.logoText}-${Math.floor(1000 + Math.random() * 9000)}-X`;
+            
+            const newSrv = {
+                id: Date.now().toString(),
+                setupCode: setupCode,
+                name: name,
+                ip: `node-${Math.floor(Math.random()*99)}.fecloud.net`,
+                ram: pkg.ram,
+                owner: session.name,
+                version: '1.20.4'
             };
-            await addLog("FE-Cloud bağlantısı kuruluyor...");
-            await addLog(`${pkg.name} altyapısı hazırlanıyor...`);
-            await addLog(`${pkg.ram} RAM tahsis ediliyor...`);
-            const srv = { id: Date.now().toString(), name, ip: `play.fortishost.com:${Math.floor(Math.random()*9000)+25000}`, ram: pkg.ram, tech: pkg.tech, version: '1.20.4', owner: state.auth.user };
-            state.servers.push(srv);
-            DB.saveServers(state.servers);
-            await addLog("DDoS koruması aktif edildi.");
-            await addLog("SİSTEM HAZIR.");
-            setTimeout(() => { modal.classList.add('hidden'); renderDashboard(); }, 800);
+            
+            DB.data.servers.push(newSrv);
+            DB.save();
+            notify(`MAKİNE BAŞLATILDI: ${setupCode}`);
+            renderDashboard();
         }
 
-        // --- KONSOL MOTORU (ESKİ SİSTEM) ---
         function openConsole(id) {
-            state.activeSrv = state.servers.find(s => s.id === id);
+            const srv = DB.data.servers.find(s => s.id === id);
             document.getElementById('console-modal').classList.remove('hidden');
-            document.getElementById('console-title').innerText = "INSTANCE_LOGS // " + state.activeSrv.name;
-            document.getElementById('console-output').innerHTML = `<div class="text-green-500 font-bold">[FE-INFO] Tünel bağlantısı başarılı. Komut bekleniyor...</div>`;
+            document.getElementById('console-output').innerHTML = `
+                <div class="text-zinc-600 font-mono">[0.00ms] CORE_INIT...</div>
+                <div class="text-zinc-600 font-mono">[0.12ms] HANDSHAKE: ${srv.setupCode}</div>
+                <div class="text-green-500 font-black mt-4 uppercase tracking-widest">>>> TERMINAL_BAGLANTISI_BASARILI</div>
+                <div class="text-white mt-2">Birim Adı: ${srv.name} | Kimlik: ${srv.setupCode}</div>
+            `;
+            activeConsoleId = id;
         }
 
+        let activeConsoleId = null;
         function runTerminalCommand() {
             const inp = document.getElementById('console-input');
             const out = document.getElementById('console-output');
             const val = inp.value.trim().toLowerCase();
-            const srv = state.activeSrv;
-            out.innerHTML += `<div class="text-white mt-2 font-bold"><span class="text-zinc-600">admin@fortis:~$</span> ${inp.value}</div>`;
+            const srv = DB.data.servers.find(s => s.id === activeConsoleId);
+
+            out.innerHTML += `<div class="mt-4 text-zinc-500 flex gap-2"><span>$</span> <span class="text-white">${inp.value}</span></div>`;
+            
             if(val === 'help') {
-                out.innerHTML += `<div class="bg-white/5 p-4 rounded-xl text-[10px] my-2 text-zinc-400 border border-white/5">
-                    <p class="text-green-500 font-bold uppercase underline mb-1">Erişilebilir Komutlar</p>
-                    <p>/ServerSurum [sürüm] - Versiyon Değiştir</p>
-                    <p>/stop - Sistemi Kapat | /restart - Yeniden Başlat</p>
-                </div>`;
+                out.innerHTML += `<div class="text-[10px] text-zinc-600 mt-1 pl-4 border-l-2 border-green-500/20 uppercase tracking-tighter">/serversurum [v] | /clear | /setupinfo</div>`;
+            } else if(val === '/setupinfo') {
+                out.innerHTML += `<div class="text-blue-400 font-bold mt-1 uppercase text-[9px]">Kurulum Kodu: ${srv.setupCode} | Sahip: ${srv.owner}</div>`;
             } else if(val.startsWith('/serversurum')) {
-                const parts = val.split(' ');
-                if(parts[1]) {
-                    srv.version = parts[1];
-                    DB.saveServers(state.servers);
-                    out.innerHTML += `<div class="text-green-500 mt-1">SİSTEM: Sunucu versiyonu ${parts[1]} olarak güncellendi.</div>`;
+                const v = val.split(' ')[1];
+                if(v) { 
+                    srv.version = v; DB.save(); 
+                    out.innerHTML += `<div class="text-green-500 font-black mt-1 uppercase text-[9px]">Versiyon V${v} Olarak Atandı.</div>`;
                     renderDashboard();
                 }
+            } else if(val === '/clear') {
+                out.innerHTML = "";
             } else {
-                out.innerHTML += `<div class="text-zinc-700 italic">Hata: Geçersiz komut protokolü.</div>`;
+                out.innerHTML += `<div class="text-red-900 text-[10px] mt-1 font-black uppercase">Komut Anlaşılamadı.</div>`;
             }
             inp.value = ""; out.scrollTop = out.scrollHeight;
         }
 
-        // --- FOUNDER TOOLS ---
-        function saveNewPost() {
-            const val = document.getElementById('new-post').value;
-            DB.savePost(val);
-            alert("Duyuru güncellendi!");
-            renderDashboard();
-        }
-
-        function addNewPackage() {
-            const newPkg = { id: Date.now(), name: 'Yeni Paket', ram: '8GB', tech: 'DDR4', price: 500, color: 'border-zinc-500' };
-            state.pkgs.push(newPkg);
-            DB.savePackages(state.pkgs);
-            renderDashboard();
-        }
-
-        function deletePackage(id) {
-            if(confirm('Bu paketi silmek istiyor musun?')) {
-                state.pkgs = state.pkgs.filter(p => p.id !== id);
-                DB.savePackages(state.pkgs);
-                renderDashboard();
-            }
-        }
-
-        function updatePkgVal(id, field, val) {
-            const pkg = state.pkgs.find(p => p.id === id);
-            pkg[field] = (field === 'price') ? parseFloat(val) : val;
-            DB.savePackages(state.pkgs);
-        }
-
-        function switchTab(tab) { state.currentTab = tab; renderDashboard(); }
+        function updateAnn() { DB.data.announcement = document.getElementById('new-ann').value; DB.save(); notify("DUYURU GÜNCELLENDİ"); renderDashboard(); }
+        function addPackage() { DB.data.pkgs.push({ id: Date.now(), name: 'Yeni Paket', ram: '16GB', price: 500, color: 'from-zinc-500/20 to-slate-500/20' }); DB.save(); renderDashboard(); }
+        function deletePackage(id) { DB.data.pkgs = DB.data.pkgs.filter(p => p.id !== id); DB.save(); renderDashboard(); }
+        function updatePkgVal(id, f, v) { const p = DB.data.pkgs.find(x => x.id === id); p[f] = f==='price'?parseFloat(v):v; DB.save(); }
+        function deleteServer(id) { if(confirm('Birim silinsin mi?')) { DB.data.servers = DB.data.servers.filter(s => s.id !== id); DB.save(); renderDashboard(); } }
         function closeConsole() { document.getElementById('console-modal').classList.add('hidden'); }
         function logout() { sessionStorage.clear(); location.reload(); }
-        function deleteSrv(id) { if(confirm('Silinsin mi?')) { state.servers = state.servers.filter(s => s.id !== id); DB.saveServers(state.servers); renderDashboard(); } }
 
-        // START
-        if (state.auth) renderDashboard(); else renderLogin();
+        if(session) renderDashboard(); else renderLogin();
     </script>
 </body>
 </html>
