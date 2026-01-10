@@ -3,76 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="site-title">FORTISHOST | V12 Visionary</title>
+    <title id="site-title">FORTISHOST | V15 GOD MODE</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
     <style>
         :root { --primary: #10b981; --bg: #020617; }
         body { background-color: var(--bg); color: #f1f5f9; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
         .font-orb { font-family: 'Orbitron', sans-serif; }
-        .glass { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.05); }
-        
-        .brand-glow {
-            color: #fff;
-            text-shadow: 0 0 10px rgba(16, 185, 129, 0.8), 0 0 20px rgba(16, 185, 129, 0.4);
-            letter-spacing: -2px;
-            animation: pulse-glow 3s infinite;
-        }
-        @keyframes pulse-glow {
-            0%, 100% { text-shadow: 0 0 15px rgba(16, 185, 129, 0.8); }
-            50% { text-shadow: 0 0 30px rgba(16, 185, 129, 1), 0 0 50px rgba(16, 185, 129, 0.3); }
-        }
-
+        .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-terminal { background: rgba(5, 5, 5, 0.95); backdrop-filter: blur(10px); border: 1px solid #333; font-family: 'Courier New', monospace; }
+        .brand-glow { text-shadow: 0 0 25px rgba(16, 185, 129, 0.6); }
         .toast { animation: slideIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
         
-        .pkg-card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .pkg-card:hover { transform: translateY(-8px); }
-        .locked-overlay { background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); }
-        
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { background: #16a34a; border-radius: 10px; }
+        .server-avatar { 
+            width: 56px; height: 56px; object-fit: cover; border-radius: 14px; 
+            border: 2px solid rgba(255,255,255,0.08); transition: all 0.3s ease; 
+        }
+        .server-avatar:hover { transform: scale(1.1); border-color: #10b981; }
+
+        /* Bakım Modu Çizgileri */
+        .maint-stripe {
+            background: repeating-linear-gradient(45deg, #000, #000 20px, #7f1d1d 20px, #7f1d1d 40px);
+            opacity: 0.15;
+        }
     </style>
 </head>
-<body class="h-full overflow-y-auto">
+<body class="h-full">
 
     <div id="toast-container" class="fixed top-6 right-6 z-[200] space-y-3 w-80"></div>
+    
+    <div id="maint-overlay" class="hidden fixed inset-0 z-[50] pointer-events-none flex items-center justify-center">
+        <div class="absolute inset-0 maint-stripe"></div>
+        <div class="glass px-10 py-6 rounded-full border-2 border-red-500/50 shadow-[0_0_50px_rgba(220,38,38,0.5)]">
+            <p class="text-red-500 font-black font-orb tracking-[0.3em] text-lg animate-pulse">SİSTEM BAKIM MODUNDA</p>
+        </div>
+    </div>
 
-    <div id="app" class="min-h-full w-full"></div>
-
-    <div id="console-modal" class="fixed inset-0 z-[150] hidden flex items-center justify-center bg-black/95 backdrop-blur-2xl p-4">
-        <div class="w-full max-w-5xl h-[85vh] glass rounded-[3rem] border border-green-500/30 flex flex-col overflow-hidden">
-            <div class="p-6 bg-white/5 flex justify-between items-center border-b border-white/10">
-                <div class="flex items-center gap-4">
-                    <div class="w-2 h-2 bg-green-500 rounded-full animate-ping"></div>
-                    <span id="console-title" class="font-orb text-[10px] font-bold tracking-[0.4em] text-zinc-400">CORE_SYSTEM_TERMINAL</span>
+    <div id="terminal-modal" class="hidden fixed inset-0 z-[150] bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="glass-terminal w-full max-w-5xl h-[70vh] rounded-2xl flex flex-col shadow-2xl border-green-900/50">
+            <div class="bg-zinc-900/80 p-4 flex justify-between items-center border-b border-zinc-800 rounded-t-2xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span id="term-title" class="ml-4 text-xs text-zinc-400 font-bold font-mono tracking-widest">root@server:~#</span>
                 </div>
-                <button onclick="closeConsole()" class="text-zinc-500 hover:text-white transition-all text-xs font-bold uppercase">KAPAT [ESC]</button>
+                <button onclick="closeTerminal()" class="text-zinc-500 hover:text-white font-bold text-xs">[KAPAT]</button>
             </div>
-            <div id="console-output" class="flex-1 p-10 font-mono text-[11px] overflow-y-auto space-y-2 bg-black/40 text-green-400/80 leading-relaxed"></div>
-            <div class="p-6 bg-zinc-950/50 border-t border-white/5 flex gap-4">
-                <input type="text" id="console-input" placeholder="Komut satırı (help)..." class="flex-1 bg-black/60 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-green-500/50 text-white font-mono text-sm transition-all">
-                <button onclick="runTerminalCommand()" class="bg-green-600 hover:bg-green-500 px-10 rounded-2xl text-white font-black text-xs uppercase tracking-widest transition-all shadow-lg shadow-green-900/20">GÖNDER</button>
+            <div id="term-output" class="flex-1 p-6 overflow-y-auto text-xs space-y-2 text-green-400/90 font-mono scrollbar-hide"></div>
+            <div class="p-4 bg-zinc-900/80 border-t border-zinc-800 flex items-center">
+                <span class="text-green-500 mr-3 font-bold text-lg">></span>
+                <input type="text" id="term-input" class="w-full bg-transparent outline-none text-white text-sm font-mono" placeholder="Komut girin (help, op, stop, say)..." onkeydown="handleCommand(event)">
             </div>
         </div>
     </div>
 
+    <div id="app" class="min-h-full w-full relative z-10"></div>
+
     <script>
-        // --- ETERNAL DATABASE SYSTEM ---
-        const DB_KEY = 'fortis_v12_visionary_master';
+        // --- V15 GOD MODE DATABASE ---
+        // Tüm özelliklerin (V12, V13, V14) birleştiği veritabanı
+        const DB_KEY = 'fortis_v15_god_mode';
         const defaultDB = {
+            maintenance: false, // V12 özelliği
+            globalStop: false,  // V12 özelliği
             servers: [],
             pkgs: [
-                { id: 1, name: 'Toprak', ram: '4GB', tech: 'DDR4', price: 0, color: 'from-green-500/20 to-emerald-500/20' },
-                { id: 2, name: 'Obsidyen', ram: '64GB', tech: 'DDR4', price: 1000, color: 'from-purple-500/20 to-indigo-500/20' },
-                { id: 3, name: 'Bedrock', ram: '128GB', tech: 'DDR4', price: 2999.99, color: 'from-blue-500/20 to-cyan-500/20' }
+                { id: 1, name: 'Başlangıç', ram: 1, price: 0, color: 'from-green-500/20' },
+                { id: 2, name: 'Pro Birim', ram: 2, price: 100, color: 'from-blue-500/20' },
+                { id: 3, name: 'Ultra Güç', ram: 4, price: 250, color: 'from-purple-500/20' }
             ],
-            announcement: "FortisHost V12: Marka Yönetimi ve Özel Kilitler Devrede!",
-            brand: {
-                name: "FORTIS",
-                subName: "HOST",
-                cloudName: "FECLOUD",
-                logoText: "FE"
+            announcement: "FortisHost V15: Tüm Sistemler Tek Çatı Altında!",
+            brand: { 
+                name: "FORTIS", 
+                subName: "HOST", 
+                cloudName: "FECLOUD", 
+                logoUrl: "https://cdn-icons-png.flaticon.com/512/606/606545.png" 
             }
         };
 
@@ -80,279 +87,383 @@
             data: JSON.parse(localStorage.getItem(DB_KEY)) || defaultDB,
             save() { 
                 localStorage.setItem(DB_KEY, JSON.stringify(this.data));
-                const b = this.data.brand;
-                document.getElementById('site-title').innerText = `${b.name}${b.subName} | Kontrol Paneli`;
+                updateMaintenanceVisuals();
+                document.getElementById('site-title').innerText = `${this.data.brand.name} | V15 System`;
             }
         };
 
         let session = JSON.parse(sessionStorage.getItem('fortis_session'));
         let state_tab = 'home';
+        let activeTerminalId = null;
 
-        // --- CUSTOM TOAST (SITE İÇİ UYARI) ---
         function notify(msg, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            toast.className = `toast glass p-5 rounded-2xl border-l-4 ${type === 'success' ? 'border-green-500' : 'border-blue-500'} flex items-center gap-4 shadow-2xl`;
-            toast.innerHTML = `<div class="text-[11px] font-black text-white uppercase tracking-tight">${msg}</div>`;
+            toast.className = `toast glass p-5 rounded-2xl border-l-4 ${type === 'success' ? 'border-green-500' : 'border-red-500'} flex items-center gap-4 shadow-2xl`;
+            toast.innerHTML = `<span class="text-[10px] font-black text-white uppercase tracking-widest">${msg}</span>`;
             container.appendChild(toast);
-            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 3000);
+            setTimeout(() => toast.remove(), 3500);
         }
 
-        // --- RENDER LOGIN ---
+        function updateMaintenanceVisuals() {
+            const overlay = document.getElementById('maint-overlay');
+            if(DB.data.maintenance) overlay.classList.remove('hidden');
+            else overlay.classList.add('hidden');
+        }
+
+        // --- LOGIN ---
         function renderLogin() {
             const b = DB.data.brand;
             document.getElementById('app').innerHTML = `
                 <div class="h-screen flex items-center justify-center p-6 bg-slate-950">
-                    <div class="glass w-full max-w-md p-12 rounded-[3.5rem] border border-white/10 text-center">
-                        <h1 class="font-orb text-4xl font-black mb-2 brand-glow">${b.name}<span class="text-green-500">${b.subName}</span></h1>
-                        <p class="text-[9px] text-zinc-600 uppercase tracking-[0.6em] mb-12">Authorized Entry Only</p>
+                    <div class="glass w-full max-w-md p-12 rounded-[3.5rem] border border-white/10 text-center relative overflow-hidden">
+                         ${DB.data.maintenance ? '<div class="absolute top-0 left-0 w-full bg-red-600/90 text-white text-[9px] font-black py-2 uppercase tracking-[0.2em] shadow-lg z-20">GİRİŞLER KAPALI</div>' : ''}
+                        
+                        <img src="${b.logoUrl}" class="w-20 h-20 mx-auto mb-8 object-contain drop-shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                        <h1 class="font-orb text-3xl font-black mb-2 brand-glow">${b.name}<span class="text-green-500">${b.subName}</span></h1>
+                        <p class="text-[9px] text-zinc-500 uppercase tracking-[0.6em] mb-12 italic">V15 God Mode Active</p>
+                        
                         <div class="space-y-4">
-                            <input type="text" id="u" placeholder="Kullanıcı Adı" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-5 outline-none focus:border-green-500 transition-all text-sm font-bold">
-                            <input type="password" id="p" placeholder="Erişim Şifresi (Founder: HOST)" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-5 outline-none focus:border-green-500 transition-all text-sm font-bold">
-                            <button onclick="login()" class="w-full py-5 bg-green-600 hover:bg-green-500 text-white font-black rounded-2xl uppercase text-[10px] tracking-widest shadow-2xl shadow-green-900/40 transition-all">Sisteme Giriş Yap</button>
+                            <input type="text" id="u" placeholder="Kimlik Doğrulama" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-green-500 text-xs font-bold text-white transition-all">
+                            <input type="password" id="p" placeholder="Erişim Anahtarı (HOST)" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-green-500 text-xs font-bold text-white transition-all">
+                            <button onclick="login()" class="w-full py-5 bg-green-600 hover:bg-green-500 text-white font-black rounded-2xl uppercase text-[10px] tracking-widest transition-all shadow-xl shadow-green-900/30">SİSTEME BAĞLAN</button>
                         </div>
                     </div>
                 </div>`;
+            updateMaintenanceVisuals();
         }
 
         function login() {
-            const u = document.getElementById('u').value || "Müşteri";
+            const u = document.getElementById('u').value || "Misafir";
             const p = document.getElementById('p').value;
-            session = { name: u, isFounder: p === "HOST" };
+            const isFounder = (p === "HOST");
+
+            // Bakım Modu Kontrolü
+            if(DB.data.maintenance && !isFounder) {
+                notify("SİSTEM BAKIMDA! ERİŞİM REDDEDİLDİ.", "error");
+                return;
+            }
+
+            session = { name: u, isFounder: isFounder };
             sessionStorage.setItem('fortis_session', JSON.stringify(session));
-            notify(`${u.toUpperCase()} ERİŞİMİ SAĞLANDI`);
+            notify(`HOŞGELDİN ${isFounder ? 'YÖNETİCİ' : ''} ${u.toUpperCase()}`);
             renderDashboard();
         }
 
-        // --- RENDER DASHBOARD ---
+        // --- DASHBOARD ---
         function renderDashboard() {
             const b = DB.data.brand;
             const myServers = session.isFounder ? DB.data.servers : DB.data.servers.filter(s => s.owner === session.name);
             
             document.getElementById('app').innerHTML = `
-                <div class="p-6 md:p-12 max-w-7xl mx-auto">
-                    <nav class="flex flex-col md:flex-row justify-between items-center gap-8 mb-16">
-                        <div class="flex items-center gap-10">
-                            <h2 class="font-orb text-2xl font-black brand-glow underline decoration-green-500/30">${b.cloudName}</h2>
-                            ${session.isFounder ? `
-                                <div class="bg-black/40 p-1.5 rounded-2xl flex border border-white/5">
-                                    <button onclick="switchTab('home')" class="px-8 py-2.5 rounded-xl text-[10px] font-black transition-all ${state_tab==='home'?'bg-green-600 text-white shadow-lg':'text-zinc-600'}">MÜŞTERİ</button>
-                                    <button onclick="switchTab('founder')" class="px-8 py-2.5 rounded-xl text-[10px] font-black transition-all ${state_tab==='founder'?'bg-green-600 text-white shadow-lg':'text-zinc-600'}">FOUNDER</button>
-                                </div>` : ''}
+                <div class="p-6 md:p-12 max-w-7xl mx-auto pb-32">
+                    <nav class="flex flex-col md:flex-row justify-between items-center mb-16 gap-6">
+                        <div class="flex items-center gap-6">
+                            <img src="${b.logoUrl}" class="w-12 h-12 object-contain rounded-xl border border-white/5">
+                            <h2 class="font-orb text-xl font-black text-white brand-glow">${b.cloudName}</h2>
                         </div>
-                        <div class="flex items-center gap-6 glass px-6 py-3 rounded-2xl border-white/10">
-                            <div class="text-right leading-none">
-                                <p class="text-[10px] text-white font-black uppercase tracking-widest">${session.name}</p>
-                                <p class="text-[8px] text-green-500 font-mono font-bold mt-1">${session.isFounder ? 'ROOT_USER' : 'CLIENT_USER'}</p>
-                            </div>
-                            <button onclick="logout()" class="text-red-500/70 hover:text-red-500">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                            </button>
+                        <div class="flex items-center gap-4 bg-black/20 px-6 py-2 rounded-full border border-white/5">
+                            ${session.isFounder ? `
+                                <button onclick="switchTab('home')" class="text-[10px] font-black uppercase tracking-wider transition-colors ${state_tab==='home'?'text-green-500':'text-zinc-500 hover:text-white'}">Panel</button>
+                                <span class="text-zinc-700">|</span>
+                                <button onclick="switchTab('founder')" class="text-[10px] font-black uppercase tracking-wider transition-colors ${state_tab==='founder'?'text-green-500':'text-zinc-500 hover:text-white'}">YÖNETİM</button>
+                            ` : ''}
+                            <button onclick="logout()" class="ml-4 text-red-500 text-[10px] font-black hover:text-red-400">ÇIKIŞ</button>
                         </div>
                     </nav>
 
-                    ${state_tab === 'home' ? renderHomeTab(myServers) : renderFounderTab()}
+                    ${state_tab === 'home' ? renderHome(myServers) : renderFounder()}
                 </div>`;
+            updateMaintenanceVisuals();
         }
 
-        function switchTab(t) { state_tab = t; renderDashboard(); }
-
-        function renderHomeTab(myServers) {
+        function renderHome(myServers) {
             return `
-                <div class="mb-12 glass p-5 rounded-3xl border border-green-500/20">
+                <div class="mb-10 glass p-5 rounded-3xl border border-green-500/20">
                     <marquee class="text-[11px] font-black text-green-400 uppercase tracking-widest">${DB.data.announcement}</marquee>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-20">
-                    ${DB.data.pkgs.map(p => {
-                        const isLocked = p.price > 0 && !session.isFounder;
-                        return `
-                        <div class="pkg-card glass rounded-[3rem] p-10 border border-white/5 relative overflow-hidden group">
-                            <div class="absolute inset-0 bg-gradient-to-br ${p.color} opacity-20"></div>
-                            <div class="relative z-10">
-                                <h3 class="font-orb text-2xl font-black text-white mb-2">${p.name}</h3>
-                                <p class="text-[10px] text-zinc-500 font-black tracking-widest mb-10 uppercase">${p.ram} / NVME</p>
-                                <div class="text-3xl font-black text-white mb-10">${p.price === 0 ? 'FREE' : p.price + ' TL'}</div>
-                                <button onclick="deployServer(${p.id})" class="w-full py-5 rounded-2xl font-black text-[10px] tracking-widest uppercase transition-all ${isLocked ? 'bg-zinc-900 text-zinc-700' : 'bg-white text-black hover:bg-green-600 hover:text-white shadow-xl'}">
-                                    ${isLocked ? 'ERİŞİM KİLİTLİ' : 'BİRİMİ BAŞLAT'}
-                                </button>
-                            </div>
-                            ${isLocked ? `<div class="absolute inset-0 locked-overlay flex flex-col items-center justify-center p-6 text-center">
-                                <svg class="w-8 h-8 text-red-500 mb-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path></svg>
-                                <span class="text-[9px] font-black text-white tracking-[0.3em]">ÜCRETLİ PAKET</span>
-                            </div>` : ''}
-                        </div>`;
-                    }).join('')}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                    ${DB.data.pkgs.map(p => `
+                        <div class="glass rounded-[2.5rem] p-8 relative overflow-hidden group hover:border-green-500/30 transition-all">
+                            <div class="absolute inset-0 bg-gradient-to-br ${p.color} opacity-10 group-hover:opacity-25 transition-all"></div>
+                            <h3 class="font-orb text-2xl font-black text-white mb-2">${p.name}</h3>
+                            <p class="text-[10px] text-zinc-500 font-black mb-8 uppercase tracking-widest">${p.ram}GB RAM / V15 CORE</p>
+                            <button onclick="deployServer(${p.id})" ${DB.data.globalStop ? 'disabled' : ''} class="w-full py-4 bg-white text-black rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-green-500 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-xl">
+                                ${DB.data.globalStop ? 'SUNUCULAR KİLİTLİ' : 'KURULUMU BAŞLAT'}
+                            </button>
+                        </div>
+                    `).join('')}
+                    
+                    <div class="glass rounded-[2.5rem] p-8 border-2 border-dashed border-white/10 flex flex-col items-center justify-center text-center hover:border-green-500/40 transition-all cursor-pointer group" onclick="customServerPrompt()">
+                        <div class="w-14 h-14 rounded-full bg-green-500/10 flex items-center justify-center text-green-500 group-hover:bg-green-500 group-hover:text-white transition-all mb-4 text-3xl font-black">+</div>
+                        <h3 class="font-orb text-sm font-black text-white uppercase">Manuel Ekle</h3>
+                    </div>
                 </div>
 
                 <div class="space-y-6">
-                    <h3 class="font-orb text-[10px] font-black text-zinc-600 tracking-[0.5em] uppercase mb-8 ml-4">AKTİF MAKİNELERİN</h3>
-                    ${myServers.length === 0 ? '<div class="glass p-20 text-center rounded-[3rem] text-zinc-700 font-black italic border-dashed border border-white/10 uppercase tracking-widest">SİSTEMDE MAKİNE BULUNAMADI</div>' : 
+                    <h3 class="font-orb text-[10px] font-black text-zinc-600 tracking-[0.4em] uppercase mb-4 pl-4">AKTİF ALTYAPI</h3>
+                    ${myServers.length === 0 ? '<div class="glass p-16 text-center rounded-[3rem] text-zinc-600 text-[10px] font-black border-dashed border-2 border-white/5">SİSTEMDE MAKİNE YOK</div>' : 
                     myServers.map(s => `
-                        <div class="glass p-8 rounded-[3rem] flex flex-col md:flex-row justify-between items-center gap-10 hover:border-green-500/40 transition-all group">
-                            <div class="flex items-center gap-8 w-full">
-                                <div class="w-16 h-16 bg-black rounded-3xl flex items-center justify-center font-orb text-xl font-black text-green-500 border border-green-500/20 shadow-xl group-hover:scale-110 transition-transform">${DB.data.brand.logoText}</div>
+                        <div class="glass p-6 rounded-[2.5rem] flex flex-col md:flex-row justify-between items-center gap-8 group hover:border-green-500/30 transition-all">
+                            <div class="flex items-center gap-6 w-full">
+                                <img src="${s.iconUrl}" class="server-avatar shadow-lg shadow-black/50">
                                 <div>
-                                    <div class="flex items-center gap-4 mb-1">
+                                    <div class="flex items-center gap-3 mb-1">
                                         <h4 class="text-xl font-black text-white tracking-tighter">${s.name}</h4>
-                                        <span class="text-[9px] bg-green-500/10 text-green-500 px-3 py-1 rounded-full font-black font-mono tracking-widest border border-green-500/20">${s.setupCode}</span>
+                                        <span class="text-[8px] px-2 py-0.5 rounded-full font-black tracking-widest ${s.status === 'STOPPED' ? 'bg-red-500 text-white' : 'bg-green-500/10 text-green-500 border border-green-500/20'}">
+                                            ${s.status === 'STOPPED' ? 'DURDURULDU' : 'AKTİF'}
+                                        </span>
                                     </div>
-                                    <p class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">${s.ip} | ${s.ram} | V${s.version}</p>
+                                    <p class="text-[9px] text-zinc-500 font-mono tracking-widest uppercase flex gap-3">
+                                        <span>${s.ip}</span> <span class="text-zinc-700">|</span> <span>${s.setupCode}</span> <span class="text-zinc-700">|</span> <span>${s.ram}GB</span>
+                                    </p>
                                 </div>
                             </div>
-                            <div class="flex gap-4 w-full md:w-auto">
-                                <button onclick="openConsole('${s.id}')" class="flex-1 md:flex-none px-12 py-5 bg-white text-black hover:bg-green-600 hover:text-white rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all">KONSOL</button>
-                                <button onclick="deleteServer('${s.id}')" class="p-5 bg-red-500/10 text-red-500 rounded-2xl hover:bg-red-500 hover:text-white transition-all border border-red-500/10">SİL</button>
+                            <div class="flex gap-3 w-full md:w-auto">
+                                <button onclick="openTerminal('${s.id}', '${s.name}')" class="flex-1 md:flex-none px-6 py-3 bg-black/60 text-white border border-white/10 rounded-xl text-[9px] font-black uppercase hover:bg-green-600 hover:border-green-600 transition-all">TERMINAL</button>
+                                <button onclick="changeSrvIcon('${s.id}')" class="px-5 py-3 bg-zinc-800 text-zinc-400 rounded-xl text-[9px] font-black hover:text-white transition-all">LOGO</button>
+                                <button onclick="deleteServer('${s.id}')" class="px-5 py-3 bg-red-500/10 text-red-500 rounded-xl text-[9px] font-black hover:bg-red-500 hover:text-white transition-all">SİL</button>
                             </div>
-                        </div>`).join('')}
+                        </div>
+                    `).join('')}
                 </div>`;
         }
 
-        function renderFounderTab() {
-            const b = DB.data.brand;
+        function renderFounder() {
             return `
-                <div class="space-y-12 pb-32">
-                    <div class="glass p-12 rounded-[3.5rem] border border-white/5">
-                        <h3 class="font-orb text-xs font-black text-green-500 uppercase tracking-widest mb-10">Marka Kimliği Yönetimi</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                            <div class="space-y-2">
-                                <label class="text-[9px] font-black text-zinc-700 uppercase ml-2">Ana İsim</label>
-                                <input type="text" id="b-name" value="${b.name}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs text-white font-bold outline-none focus:border-green-500">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="glass p-10 rounded-[3rem] border border-white/5">
+                        <h3 class="font-orb text-xs font-black text-green-500 uppercase tracking-widest mb-8">Kurumsal Kimlik</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-[9px] text-zinc-600 font-bold uppercase ml-2">Cloud Adı</label>
+                                <input type="text" id="f-cloud" value="${DB.data.brand.cloudName}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-5 py-4 text-xs text-white outline-none focus:border-green-500">
                             </div>
-                            <div class="space-y-2">
-                                <label class="text-[9px] font-black text-zinc-700 uppercase ml-2">Alt İsim</label>
-                                <input type="text" id="b-sub" value="${b.subName}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs text-white font-bold outline-none focus:border-green-500">
+                            <div>
+                                <label class="text-[9px] text-zinc-600 font-bold uppercase ml-2">Logo URL</label>
+                                <input type="text" id="f-logo" value="${DB.data.brand.logoUrl}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-5 py-4 text-xs text-white outline-none focus:border-green-500">
                             </div>
-                            <div class="space-y-2">
-                                <label class="text-[9px] font-black text-zinc-700 uppercase ml-2">Cloud Adı</label>
-                                <input type="text" id="b-cloud" value="${b.cloudName}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs text-white font-bold outline-none focus:border-green-500">
+                            <div>
+                                <label class="text-[9px] text-zinc-600 font-bold uppercase ml-2">Duyuru Metni</label>
+                                <input type="text" id="f-ann" value="${DB.data.announcement}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-5 py-4 text-xs text-white outline-none focus:border-green-500">
                             </div>
-                            <div class="space-y-2">
-                                <label class="text-[9px] font-black text-zinc-700 uppercase ml-2">Logo Text</label>
-                                <input type="text" id="b-logo" value="${b.logoText}" class="w-full bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs text-white font-bold outline-none focus:border-green-500">
-                            </div>
-                        </div>
-                        <button onclick="saveBrand()" class="mt-8 bg-white text-black px-12 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-green-500 hover:text-white transition-all">SİTE KİMLİĞİNİ GÜNCELLE</button>
-                    </div>
-
-                    <div class="glass p-12 rounded-[3.5rem] border border-white/5">
-                        <h3 class="font-orb text-xs font-black text-green-500 uppercase tracking-widest mb-8">Duyuru Yönetimi</h3>
-                        <div class="flex gap-4">
-                            <input type="text" id="new-ann" value="${DB.data.announcement}" class="flex-1 bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs outline-none focus:border-green-500">
-                            <button onclick="updateAnn()" class="bg-green-600 px-10 rounded-2xl text-white font-black text-xs uppercase tracking-widest">YAYINLA</button>
+                            <button onclick="saveBrand()" class="w-full bg-white text-black py-4 rounded-2xl text-[9px] font-black uppercase tracking-widest hover:bg-green-500 hover:text-white transition-all mt-4">KAYDET VE YAYINLA</button>
                         </div>
                     </div>
 
-                    <div class="glass p-12 rounded-[3.5rem] border border-white/5">
-                        <div class="flex justify-between items-center mb-10">
-                            <h3 class="font-orb text-xs font-black text-green-500 uppercase tracking-widest">Birim Paket Düzenleyici</h3>
-                            <button onclick="addPackage()" class="bg-blue-600 px-8 py-3 rounded-xl text-[9px] font-black uppercase">+ YENİ PAKET</button>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            ${DB.data.pkgs.map(p => `
-                                <div class="bg-black/40 p-10 rounded-[2.5rem] border border-white/5 space-y-5 relative group">
-                                    <button onclick="deletePackage(${p.id})" class="absolute top-6 right-6 text-red-500 opacity-0 group-hover:opacity-100 transition-all font-black text-[9px] underline">SİL</button>
-                                    <input type="text" value="${p.name}" onchange="updatePkgVal(${p.id}, 'name', this.value)" class="w-full bg-transparent border-b border-white/10 text-white font-black text-lg outline-none">
-                                    <div class="grid grid-cols-2 gap-4">
-                                        <input type="text" value="${p.ram}" onchange="updatePkgVal(${p.id}, 'ram', this.value)" class="bg-black/40 p-4 rounded-xl text-[10px] text-zinc-400 font-bold outline-none border border-white/5">
-                                        <input type="number" value="${p.price}" onchange="updatePkgVal(${p.id}, 'price', this.value)" class="bg-black/40 p-4 rounded-xl text-[10px] text-green-500 font-black outline-none border border-white/5">
-                                    </div>
-                                </div>`).join('')}
+                    <div class="glass p-10 rounded-[3rem] border border-red-500/10 relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 w-40 h-40 bg-red-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                        <h3 class="font-orb text-xs font-black text-red-500 uppercase tracking-widest mb-8">KRİTİK ALTYAPI KONTROLÜ</h3>
+                        
+                        <div class="space-y-6 relative z-10">
+                            <div class="flex items-center justify-between p-5 bg-black/40 rounded-3xl border border-white/5">
+                                <div>
+                                    <h4 class="text-xs font-black text-white">BAKIM MODU</h4>
+                                    <p class="text-[9px] text-zinc-500 mt-1">Sistemi dışarıya kapatır. Sadece HOST girebilir.</p>
+                                </div>
+                                <button onclick="toggleMaintenance()" class="px-6 py-3 rounded-xl text-[9px] font-black transition-all shadow-lg ${DB.data.maintenance ? 'bg-red-600 text-white animate-pulse' : 'bg-zinc-800 text-zinc-500'}">
+                                    ${DB.data.maintenance ? 'BAKIMDA' : 'KAPALI'}
+                                </button>
+                            </div>
+
+                            <div class="flex items-center justify-between p-5 bg-black/40 rounded-3xl border border-white/5">
+                                <div>
+                                    <h4 class="text-xs font-black text-white">KILL SWITCH (ACİL DURUM)</h4>
+                                    <p class="text-[9px] text-zinc-500 mt-1">Tüm aktif sunucuların fişini çeker.</p>
+                                </div>
+                                <button onclick="toggleGlobalStop()" class="px-6 py-3 rounded-xl text-[9px] font-black transition-all shadow-lg ${DB.data.globalStop ? 'bg-red-600 text-white border-2 border-red-400' : 'bg-zinc-800 text-zinc-500'}">
+                                    ${DB.data.globalStop ? 'KİLİTLENDİ' : 'NORMAL'}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>`;
         }
 
-        // --- CORE LOGIC ---
-        function saveBrand() {
-            DB.data.brand = {
-                name: document.getElementById('b-name').value,
-                subName: document.getElementById('b-sub').value,
-                cloudName: document.getElementById('b-cloud').value,
-                logoText: document.getElementById('b-logo').value
-            };
+        // --- TERMINAL LOGIC (V12) ---
+        function openTerminal(id, name) {
+            const srv = DB.data.servers.find(s => s.id === id);
+            if(srv.status === 'STOPPED') {
+                notify("SUNUCU KAPALI! BAĞLANTI KURULAMAZ.", "error");
+                return;
+            }
+            activeTerminalId = id;
+            document.getElementById('terminal-modal').classList.remove('hidden');
+            document.getElementById('term-title').innerText = `root@${srv.setupCode}:~#`;
+            document.getElementById('term-output').innerHTML = ''; 
+            
+            // Simüle edilmiş başlangıç logları
+            addLog(`[${getTime()}] [System]: Secure connection established to ${srv.ip}`);
+            addLog(`[${getTime()}] [Kernel]: Memory Access: ${srv.ram}GB OK.`);
+            addLog(`[${getTime()}] [FortisCore]: Server '${name}' is running on V15 Engine.`);
+            addLog(`[${getTime()}] [MC-Log]: RCON listener started on port 25575.`);
+            
+            document.getElementById('term-input').focus();
+        }
+
+        function closeTerminal() {
+            document.getElementById('terminal-modal').classList.add('hidden');
+            activeTerminalId = null;
+        }
+
+        function handleCommand(e) {
+            if(e.key === 'Enter') {
+                const input = document.getElementById('term-input');
+                const cmd = input.value.trim();
+                if(cmd) executeCommand(cmd);
+                input.value = '';
+            }
+        }
+
+        function executeCommand(cmd) {
+            addLog(`<span class="text-white font-bold">root# ${cmd}</span>`);
+            const srv = DB.data.servers.find(s => s.id === activeTerminalId);
+
+            setTimeout(() => {
+                const parts = cmd.split(' ');
+                const main = parts[0].toLowerCase();
+                
+                if(main === 'help') {
+                    addLog(`[${getTime()}] Mevcut Komutlar: op, deop, gamemode, ban, kick, say, stop, time set`);
+                } else if (main === 'op') {
+                    addLog(`[${getTime()}] [Server]: Made ${parts[1] || 'Player'} a server operator`);
+                } else if (main === 'say') {
+                    addLog(`[${getTime()}] [Server]: [Server] ${parts.slice(1).join(' ')}`);
+                } else if (main === 'stop') {
+                    addLog(`[${getTime()}] [Server]: Stopping the server... Saving chunks...`);
+                    setTimeout(() => { 
+                        srv.status = 'STOPPED'; 
+                        closeTerminal(); 
+                        DB.save(); 
+                        renderDashboard(); 
+                        notify("SUNUCU BAŞARIYLA DURDURULDU"); 
+                    }, 1000);
+                } else if (main === 'gamemode') {
+                    addLog(`[${getTime()}] [Server]: Set game mode to ${parts[1] || 'Survival'} Mode`);
+                } else {
+                    addLog(`[${getTime()}] [Error]: Unknown command. Type "help".`);
+                }
+                const out = document.getElementById('term-output');
+                out.scrollTop = out.scrollHeight;
+            }, 300);
+        }
+
+        function addLog(html) {
+            const out = document.getElementById('term-output');
+            const line = document.createElement('div');
+            line.innerHTML = html;
+            out.appendChild(line);
+            out.scrollTop = out.scrollHeight;
+        }
+
+        function getTime() {
+            const d = new Date();
+            return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
+        }
+
+        // --- YÖNETİM İŞLEVLERİ (V12 + V14 + V15) ---
+        function toggleMaintenance() {
+            DB.data.maintenance = !DB.data.maintenance;
             DB.save();
-            notify("SİTE YAPILANDIRMASI GÜNCELLENDİ");
+            renderDashboard();
+            notify(DB.data.maintenance ? "BAKIM MODU AÇILDI" : "BAKIM MODU KAPATILDI", DB.data.maintenance ? "error" : "success");
+        }
+
+        function toggleGlobalStop() {
+            DB.data.globalStop = !DB.data.globalStop;
+            if(DB.data.globalStop) {
+                DB.data.servers.forEach(s => s.status = 'STOPPED');
+                notify("KILL SWITCH AKTİF: TÜM SUNUCULAR KAPANDI", "error");
+            } else {
+                DB.data.servers.forEach(s => s.status = 'ONLINE');
+                notify("SİSTEM TEKRAR ÇALIŞIYOR", "success");
+            }
+            DB.save();
+            renderDashboard();
+        }
+
+        function saveBrand() {
+            DB.data.brand.cloudName = document.getElementById('f-cloud').value;
+            DB.data.brand.logoUrl = document.getElementById('f-logo').value;
+            DB.data.announcement = document.getElementById('f-ann').value;
+            DB.save();
+            notify("KİMLİK VE DUYURU GÜNCELLENDİ");
             renderDashboard();
         }
 
         function deployServer(pkgId) {
+            if(DB.data.globalStop) { notify("SİSTEM KİLİTLİ (KILL SWITCH)", "error"); return; }
+            
             const pkg = DB.data.pkgs.find(p => p.id === pkgId);
-            if(pkg.price > 0 && !session.isFounder) {
-                notify("HATA: ERİŞİM İZNİ REDDEDİLDİ", "error");
+            
+            // 4GB RAM LİMİTİ (V14 Özelliği)
+            if(pkg.ram > 4 && !session.isFounder) {
+                notify("HATA: MAKSİMUM 4GB RAM LİMİTİ VAR!", "error");
                 return;
             }
-            const name = prompt("Makine Etiketi:");
+
+            const name = prompt("Sunucu Adı:");
             if(!name) return;
+            const icon = prompt("Sunucu Logosu URL (Boş geçilebilir):");
             
-            // BENZERSİZ KURULUM KODU ÜRETİMİ
-            const setupCode = `${DB.data.brand.logoText}-${Math.floor(1000 + Math.random() * 9000)}-X`;
-            
+            // SETUP CODE (V14 Özelliği)
+            const setupCode = `MC-${Math.floor(1000 + Math.random() * 9000)}-${String.fromCharCode(65+Math.floor(Math.random()*26))}`;
+
             const newSrv = {
                 id: Date.now().toString(),
-                setupCode: setupCode,
                 name: name,
-                ip: `node-${Math.floor(Math.random()*99)}.fecloud.net`,
                 ram: pkg.ram,
+                ip: `node${Math.floor(Math.random()*99)}.fortis.mc`,
                 owner: session.name,
-                version: '1.20.4'
+                status: 'ONLINE',
+                setupCode: setupCode,
+                iconUrl: icon || 'https://i.ibb.co/m5vX88X/mc-grass.webp'
             };
-            
             DB.data.servers.push(newSrv);
             DB.save();
-            notify(`MAKİNE BAŞLATILDI: ${setupCode}`);
+            notify(`${name} KURULDU. KOD: ${setupCode}`);
             renderDashboard();
         }
 
-        function openConsole(id) {
-            const srv = DB.data.servers.find(s => s.id === id);
-            document.getElementById('console-modal').classList.remove('hidden');
-            document.getElementById('console-output').innerHTML = `
-                <div class="text-zinc-600 font-mono">[0.00ms] CORE_INIT...</div>
-                <div class="text-zinc-600 font-mono">[0.12ms] HANDSHAKE: ${srv.setupCode}</div>
-                <div class="text-green-500 font-black mt-4 uppercase tracking-widest">>>> TERMINAL_BAGLANTISI_BASARILI</div>
-                <div class="text-white mt-2">Birim Adı: ${srv.name} | Kimlik: ${srv.setupCode}</div>
-            `;
-            activeConsoleId = id;
-        }
-
-        let activeConsoleId = null;
-        function runTerminalCommand() {
-            const inp = document.getElementById('console-input');
-            const out = document.getElementById('console-output');
-            const val = inp.value.trim().toLowerCase();
-            const srv = DB.data.servers.find(s => s.id === activeConsoleId);
-
-            out.innerHTML += `<div class="mt-4 text-zinc-500 flex gap-2"><span>$</span> <span class="text-white">${inp.value}</span></div>`;
+        function customServerPrompt() {
+            if(!session.isFounder) { notify("SADECE YÖNETİCİLER MANUEL EKLEME YAPABİLİR", "error"); return; }
             
-            if(val === 'help') {
-                out.innerHTML += `<div class="text-[10px] text-zinc-600 mt-1 pl-4 border-l-2 border-green-500/20 uppercase tracking-tighter">/serversurum [v] | /clear | /setupinfo</div>`;
-            } else if(val === '/setupinfo') {
-                out.innerHTML += `<div class="text-blue-400 font-bold mt-1 uppercase text-[9px]">Kurulum Kodu: ${srv.setupCode} | Sahip: ${srv.owner}</div>`;
-            } else if(val.startsWith('/serversurum')) {
-                const v = val.split(' ')[1];
-                if(v) { 
-                    srv.version = v; DB.save(); 
-                    out.innerHTML += `<div class="text-green-500 font-black mt-1 uppercase text-[9px]">Versiyon V${v} Olarak Atandı.</div>`;
-                    renderDashboard();
-                }
-            } else if(val === '/clear') {
-                out.innerHTML = "";
-            } else {
-                out.innerHTML += `<div class="text-red-900 text-[10px] mt-1 font-black uppercase">Komut Anlaşılamadı.</div>`;
+            const name = prompt("Sunucu Adı:");
+            const ram = parseInt(prompt("RAM (Max 4GB):"));
+            if(ram > 4) { notify("4GB SINIRI AŞILAMAZ!", "error"); return; }
+            
+            const icon = prompt("Logo URL:");
+            if(name && ram) {
+                const setupCode = `MANUAL-${Math.floor(1000 + Math.random() * 9000)}`;
+                DB.data.servers.push({
+                    id: Date.now().toString(), name, ram, owner: session.name, status: 'ONLINE',
+                    setupCode, ip: 'manual.host', iconUrl: icon || 'https://i.ibb.co/m5vX88X/mc-grass.webp'
+                });
+                DB.save(); renderDashboard();
             }
-            inp.value = ""; out.scrollTop = out.scrollHeight;
         }
 
-        function updateAnn() { DB.data.announcement = document.getElementById('new-ann').value; DB.save(); notify("DUYURU GÜNCELLENDİ"); renderDashboard(); }
-        function addPackage() { DB.data.pkgs.push({ id: Date.now(), name: 'Yeni Paket', ram: '16GB', price: 500, color: 'from-zinc-500/20 to-slate-500/20' }); DB.save(); renderDashboard(); }
-        function deletePackage(id) { DB.data.pkgs = DB.data.pkgs.filter(p => p.id !== id); DB.save(); renderDashboard(); }
-        function updatePkgVal(id, f, v) { const p = DB.data.pkgs.find(x => x.id === id); p[f] = f==='price'?parseFloat(v):v; DB.save(); }
-        function deleteServer(id) { if(confirm('Birim silinsin mi?')) { DB.data.servers = DB.data.servers.filter(s => s.id !== id); DB.save(); renderDashboard(); } }
-        function closeConsole() { document.getElementById('console-modal').classList.add('hidden'); }
+        function changeSrvIcon(id) {
+            const srv = DB.data.servers.find(x => x.id === id);
+            const newUrl = prompt("Yeni Logo URL:", srv.iconUrl);
+            if(newUrl) { srv.iconUrl = newUrl; DB.save(); renderDashboard(); notify("LOGO DEĞİŞTİ"); }
+        }
+
+        function deleteServer(id) {
+            if(confirm('Silinsin mi?')) {
+                DB.data.servers = DB.data.servers.filter(s => s.id !== id);
+                DB.save(); renderDashboard();
+            }
+        }
+
+        function switchTab(t) { state_tab = t; renderDashboard(); }
         function logout() { sessionStorage.clear(); location.reload(); }
 
+        // Start
+        updateMaintenanceVisuals();
         if(session) renderDashboard(); else renderLogin();
+
     </script>
 </body>
 </html>
